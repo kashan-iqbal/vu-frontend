@@ -173,6 +173,10 @@ export default async function Page({
       url: siteConfig.url,
     },
     ...(course?.credits ? { numberOfCredits: course.credits } : {}),
+    // Real Mongo timestamp, now exposed by the backend. Answer engines weigh
+    // freshness heavily on exam material, where "is this still current?" is the
+    // decisive question — and these pages carried no date at all.
+    ...(handout.updatedAt ? { dateModified: handout.updatedAt } : {}),
   };
 
   return (

@@ -24,6 +24,30 @@ export const siteConfig = {
     "Independent AI-powered exam prep for Virtual University (VU) students: adaptive MCQ practice, solved past-paper MCQs, AI topic explanations and course handouts. Not affiliated with VU.",
   locale: "en_PK",
   supportEmail: "support@vuexamprep.com",
+
+  /**
+   * The person behind the site, used for schema.org `BlogPosting.author`.
+   *
+   * WHY a Person and not the Organization: every post previously attributed to
+   * "ExamPrep AI", with `author` set to the Organization. For exam content —
+   * where a wrong answer costs a student marks — Google's quality guidance and
+   * every answer engine weigh *named human* authorship. An org byline is the
+   * weakest possible signal on YMYL-adjacent educational material.
+   *
+   * INCOMPLETE ON PURPOSE: a name alone is thin E-E-A-T. `bio` is deliberately
+   * short and strictly factual — nothing about credentials, enrolment or
+   * experience has been invented. Replace it with your own words, and add
+   * `sameAs` profiles once they exist; that is what turns a byline into a trust
+   * signal rather than a label.
+   */
+  author: {
+    name: "Kashan Iqbal",
+    /** Where the Person entity is described. */
+    profilePath: "/about",
+    bio: "Kashan Iqbal builds and maintains ExamPrep AI, an independent study tool for Virtual University of Pakistan students.",
+    /** Public profiles (LinkedIn, GitHub, X…). Empty until real URLs exist — never invent these. */
+    sameAs: [] as readonly string[],
+  },
 } as const;
 
 /** Absolute URL helper. Accepts a path like "/blog" or a full URL. */

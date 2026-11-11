@@ -67,8 +67,40 @@ function assertAbsolute(base: string): string {
 
 export const API_BASE = assertAbsolute(RAW_API_BASE);
 
-/** Content changes rarely; refresh once a day without a redeploy. */
-export const REVALIDATE_SECONDS = 86_400;
+/**
+ * Content fetches are cached FOREVER — generated at build, never revalidated.
+ *
+ * ── Why `false` and not a time window ──
+ *
+ * This was `86_400` (one day), described as "refresh once a day without a
+ * redeploy". That description was never true for this site: both content
+ * templates set `dynamicParams = false`, and `generateStaticParams` only runs at
+ * BUILD time. A newly imported handout therefore cannot appear without a rebuild
+ * no matter how often pages revalidate — the daily refresh was re-fetching
+ * content that could not change anything the site is able to display.
+ *
+ * It was not free. Next propagates the shortest fetch revalidate up to the route,
+ * so all ~1,946 prerendered pages became ISR and each one rewrote itself daily on
+ * first request — Googlebot included. That exhausted Vercel's entire 200,000
+ * ISR-write free tier (2026-11-11), which pauses projects on overage. The spike
+ * landed when the 1,782-URL sitemap was finally crawled on 2026-11-07: ~1,946
+ * pages × a daily window × a crawler walking all of them.
+ *
+ * With `false` the only ISR writes are build writes, which happen when content
+ * actually changes.
+ *
+ * ── THE TRADE-OFF, read before changing this back ──
+ *
+ * Imported content is invisible until a build runs. Freshness is owned by:
+ *   1. the Vercel Deploy Hook fired from the backend on handout / past-paper
+ *      import (backend/src/common/utils/deployHook.ts), or
+ *   2. a manual redeploy from the Vercel dashboard.
+ *
+ * If that hook is ever removed or misconfigured, new handouts silently never
+ * appear. `tags` are still attached below, so `revalidateTag()` remains available
+ * as an on-demand escape hatch without reintroducing a timer.
+ */
+export const CONTENT_REVALIDATE: false = false;
 
 /**
  * The origin is slow (measured 2026-09-26: ~3.1 s average, 5.2 s p-max for a
@@ -125,7 +157,7 @@ export async function fetchContentJson<T>(
       // a build indefinitely — `fetch` has no default timeout.
       const res = await fetch(url, {
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-        next: { revalidate: REVALIDATE_SECONDS, tags: [tag] },
+        next: { revalidate: CONTENT_REVALIDATE, tags: [tag] },
       });
 
       if (res.status === 404) return NOT_FOUND;

@@ -74,6 +74,7 @@ async function load(code: string, examType: string, section: string) {
   if (index === -1) return null;
 
   return {
+    updatedAt: handout.updatedAt,
     split,
     pages,
     index,
@@ -137,7 +138,7 @@ export default async function Page({
   const loaded = await load(codeUpper, examType, section);
   if (!loaded) return notFound();
 
-  const { page, prev, next, pages, index } = loaded;
+  const { page, prev, next, pages, index, updatedAt } = loaded;
   const label = termLabel(examType as ExamTypeValue);
   const course = getCourseByCode(codeUpper);
   const indexUrl = `/handout/${codeUpper}/${examType}`;
@@ -171,9 +172,36 @@ export default async function Page({
     ],
   };
 
+  // A part page is a distinct learning resource, not just a crumb in a trail —
+  // and it needs its OWN dateModified. Measured 2026-11-10: these pages carried
+  // no date at all, and answer engines weigh freshness heavily on exam material
+  // where "is this still current?" is the decisive question.
+  const resourceLd = {
+    "@context": "https://schema.org",
+    "@type": "LearningResource",
+    name: `${page.title} — ${codeUpper} ${label} handout`,
+    learningResourceType: "Course material",
+    educationalLevel: "university",
+    inLanguage: "en",
+    url: canonical,
+    isPartOf: {
+      "@type": "Course",
+      name: course ? `${codeUpper} — ${course.title}` : codeUpper,
+      courseCode: codeUpper,
+      url: absoluteUrl(indexUrl),
+    },
+    provider: {
+      "@type": "Organization",
+      name: siteConfig.name,
+      url: siteConfig.url,
+    },
+    ...(updatedAt ? { dateModified: updatedAt } : {}),
+  };
+
   return (
     <>
       <JsonLd data={breadcrumbLd} />
+      <JsonLd data={resourceLd} />
 
       <div className="mx-auto max-w-3xl px-4 pt-10">
         <Link

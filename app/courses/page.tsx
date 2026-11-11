@@ -38,7 +38,10 @@ import { siteConfig, absoluteUrl } from "@/lib/seo/site";
  * one.
  */
 
-export const revalidate = 86400;
+// Never revalidate on a timer — see CONTENT_REVALIDATE in lib/api/upstream.ts.
+// This directory is rebuilt by the same deploy that refreshes the handouts it
+// lists, so a window here would only burn ISR writes.
+export const revalidate = false;
 
 const CANONICAL = "/courses";
 
@@ -147,9 +150,11 @@ export default async function Page() {
           past-paper MCQs for the midterm and final term. An independent study tool
           — not affiliated with VU.
         </p>
-        <p className="mt-2 text-sm text-slate-500">
-          {courseCount} courses · updated daily
-        </p>
+        {/* NOT "updated daily" any more — pages are built once and never
+            revalidate on a timer (see CONTENT_REVALIDATE in lib/api/upstream.ts).
+            Claiming a cadence the site no longer has is the kind of small
+            inaccuracy that costs trust on an exam-prep page. */}
+        <p className="mt-2 text-sm text-slate-500">{courseCount} courses</p>
       </div>
 
       <div className="mx-auto max-w-5xl px-4 pb-8">

@@ -31,6 +31,8 @@ export interface PastQuizKey {
   code: string;
   examType: string;
   count: number;
+  /** Newest MCQ in the pair — the real last-modified date for the page. */
+  updatedAt?: string;
 }
 
 export const EXAM_TYPES = ["midterm", "finalterm"] as const;

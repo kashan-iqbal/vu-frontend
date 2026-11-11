@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Eye, Target, Heart, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Footer from "../components/Footer";
+import { siteConfig } from "../lib/seo/site";
 
 export const metadata: Metadata = {
   title: "About Us — Our Mission to Help VU Students Succeed",
@@ -147,6 +148,36 @@ export default function AboutPage() {
               and we&rsquo;ll fix it.
             </p>
           </div>
+        </div>
+      </section>
+
+      {/* ── Who writes this ──
+          Every blog post's schema.org `BlogPosting.author` is now a Person whose
+          `url` points here, so that Person has to be described somewhere real —
+          an author URL resolving to a page with no author on it is a dead signal.
+
+          Deliberately minimal and strictly factual: no credentials, enrolment or
+          experience have been invented. Expand this in your own words (and add
+          real profile links to siteConfig.author.sameAs) — that is what turns a
+          byline into actual E-E-A-T rather than a label. */}
+      <section id="author" className="py-16 bg-white scroll-mt-20">
+        <div className="container max-w-3xl mx-auto px-4">
+          <h2 className="text-2xl font-bold text-blue-900 mb-4">
+            Who writes this
+          </h2>
+          <p className="text-slate-600 leading-relaxed">
+            {siteConfig.author.bio} Every guide and course summary on this site is
+            written and maintained by {siteConfig.author.name}.
+          </p>
+          <p className="mt-4 text-sm text-slate-500">
+            Questions or corrections?{" "}
+            <a
+              href={`mailto:${siteConfig.supportEmail}`}
+              className="font-medium text-teal-600 hover:text-teal-700"
+            >
+              {siteConfig.supportEmail}
+            </a>
+          </p>
         </div>
       </section>
 

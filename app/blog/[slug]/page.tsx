@@ -78,7 +78,20 @@ export default async function BlogPostPage({
     // Article/BlogPosting rich results want an image; the site's default OG card
     // (1200×630) is a valid, always-present asset.
     image: absoluteUrl("/opengraph-image"),
-    author: { "@type": "Organization", name: siteConfig.name, url: siteConfig.url },
+    // A named Person, not the Organization. Google's quality guidance and every
+    // answer engine weigh human authorship on educational content, where a wrong
+    // answer costs a student marks — an org byline is the weakest signal available.
+    // See the note on siteConfig.author: this is still thin until a real bio and
+    // sameAs profiles are added.
+    author: {
+      "@type": "Person",
+      name: siteConfig.author.name,
+      url: absoluteUrl(siteConfig.author.profilePath),
+      description: siteConfig.author.bio,
+      ...(siteConfig.author.sameAs.length > 0
+        ? { sameAs: [...siteConfig.author.sameAs] }
+        : {}),
+    },
     publisher: {
       "@type": "Organization",
       name: siteConfig.name,
@@ -124,8 +137,16 @@ export default async function BlogPostPage({
         </h1>
 
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-400">
+          {/* Visible byline must match BlogPosting.author — a Person in the
+              markup and the brand name on the page would be contradictory. */}
           <span>
-            By <span className="font-medium text-slate-500">{siteConfig.name}</span>
+            By{" "}
+            <Link
+              href="/about"
+              className="font-medium text-slate-500 underline-offset-2 hover:text-teal-600 hover:underline"
+            >
+              {siteConfig.author.name}
+            </Link>
           </span>
           <span>{formatDate(post.date)}</span>
           <span className="flex items-center gap-1">

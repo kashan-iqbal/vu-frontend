@@ -21,9 +21,13 @@ import { splitHandout, buildHandoutPages } from "./lib/handoutSections";
  * signal "these pages were fixed, please recrawl", which is exactly what was needed
  * after the 2026-08 noindex incident.
  *
- * Omitting <lastmod> is strictly better than fabricating one. Only the blog carries
- * it, because `post.date` is a real date. To give handouts a real one, the backend
- * list endpoints must expose a per-item `updatedAt` — map it here then, not before.
+ * Omitting <lastmod> is strictly better than fabricating one.
+ *
+ * 2026-11-10: the backend list endpoints NOW expose a per-item `updatedAt` (Mongo
+ * timestamps for handouts, $max of the pair's MCQs for past papers), so handout
+ * and past-paper URLs finally carry a REAL <lastmod>. This is the condition the
+ * note above said to wait for. Still never fabricate: a missing `updatedAt` emits
+ * no <lastmod> at all rather than today's date.
  */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteConfig.url;
@@ -67,6 +71,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const handoutKeys = await listHandoutKeys();
   const handoutRoutes: MetadataRoute.Sitemap = handoutKeys.map((k) => ({
     url: `${base}/handout/${k.code}/${k.examType}`,
+    ...(k.updatedAt ? { lastModified: new Date(k.updatedAt) } : {}),
     changeFrequency: "monthly" as const,
     priority: 0.6,
   }));
@@ -84,6 +89,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         if (!handout?.content) return [];
         return buildHandoutPages(splitHandout(handout.content)).map((part) => ({
           url: `${base}/handout/${k.code}/${k.examType}/${part.slug}`,
+          // A part changes exactly when its parent handout does.
+          ...(k.updatedAt ? { lastModified: new Date(k.updatedAt) } : {}),
           changeFrequency: "monthly" as const,
           priority: 0.5,
         }));
@@ -96,6 +103,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pastPaperKeys = await listPastQuizKeys();
   const pastPaperRoutes: MetadataRoute.Sitemap = pastPaperKeys.map((k) => ({
     url: `${base}/past-papers/${k.code}/${k.examType}`,
+    ...(k.updatedAt ? { lastModified: new Date(k.updatedAt) } : {}),
     changeFrequency: "monthly" as const,
     priority: 0.6,
   }));

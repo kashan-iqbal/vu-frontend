@@ -5,6 +5,8 @@ export interface Handout {
   code: string;
   examType: string;
   content: string;
+  /** Mongo timestamp. Powers schema.org dateModified and sitemap <lastmod>. */
+  updatedAt?: string;
 }
 
 // Auth-gated handout fetch — hits the backend directly from the browser, so the

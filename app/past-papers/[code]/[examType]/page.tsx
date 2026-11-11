@@ -116,12 +116,74 @@ export default async function Page({
   // Only link related courses that actually have past papers for this term —
   // getRelatedCourses() comes from the static catalogue, not the MCQ list.
   const pastKeys = await listPastQuizKeys();
+
+  // Real last-modified date (newest MCQ in this pair), now exposed by the backend
+  // aggregate. Answer engines weigh freshness heavily on exam material.
+  const pageUpdatedAt = pastKeys.find(
+    (k) => k.code.toUpperCase() === codeUpper && k.examType === examType,
+  )?.updatedAt;
+
   const existingPast = new Set(
     pastKeys.map((k) => `${k.code.toUpperCase()}/${k.examType}`),
   );
   const relatedWithPapers = related.filter((c) =>
     existingPast.has(`${c.code.toUpperCase()}/${examType}`),
   );
+
+  // ── Quiz / Question structured data (AEO + Google practice problems) ──
+  //
+  // These pages render solved MCQs with the correct option marked visually, which
+  // a machine cannot read. Measured 2026-11-10: the only schema here was
+  // BreadcrumbList + Organization + WebSite — nothing declared that the page
+  // CONTAINS answers.
+  //
+  // That is the gap behind the single biggest missed opportunity in the Search
+  // Console data: the highest-impression non-brand query on the whole site is raw
+  // MCQ text ("evaluate the double integral ∫₀¹ ∫₀² 1 dy dx…", 123 impressions,
+  // 0 clicks, position 9.2). Students ask exact question text of Google AND of
+  // ChatGPT/Perplexity. The answer is on the page; nothing says so.
+  //
+  // `Quiz` with `hasPart: [Question]` is what Google's education practice-problem
+  // results read, and what answer engines parse for `acceptedAnswer`. This is NOT
+  // the retired FAQPage markup (SEO_CONTEXT.md Part 15) — that was deprecated for
+  // FAQ rich results on 2026-05-07; Quiz/Question for education is current.
+  //
+  // Only the questions actually RENDERED are described. Marking up content that
+  // is not on the page is a structured-data violation.
+  const quizLd = {
+    "@context": "https://schema.org",
+    "@type": "Quiz",
+    name: `${codeUpper} ${label} Past Paper MCQs`,
+    about: {
+      "@type": "Course",
+      name: course ? `${codeUpper} — ${course.title}` : codeUpper,
+      courseCode: codeUpper,
+    },
+    educationalLevel: "university",
+    inLanguage: "en",
+    url: canonical,
+    numberOfQuestions: shown.length,
+    hasPart: shown.map((m) => ({
+      "@type": "Question",
+      eduQuestionType: "Multiple choice",
+      name: m.question,
+      text: m.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: m.options[m.correctAnswer] ?? "",
+      },
+      // Every wrong option, so the full MCQ is machine-readable rather than just
+      // the key. Without these an engine cannot tell it was a choice question.
+      suggestedAnswer: m.options
+        .map((opt, i) =>
+          i === m.correctAnswer
+            ? null
+            : { "@type": "Answer" as const, text: opt },
+        )
+        .filter((a): a is { "@type": "Answer"; text: string } => a !== null),
+    })),
+    ...(pageUpdatedAt ? { dateModified: pageUpdatedAt } : {}),
+  };
 
   const breadcrumbLd = {
     "@context": "https://schema.org",
@@ -150,6 +212,7 @@ export default async function Page({
   return (
     <>
       <JsonLd data={breadcrumbLd} />
+      <JsonLd data={quizLd} />
       <div className="mx-auto max-w-3xl px-4 pt-10">
         <p className="text-sm font-medium text-teal-600">VU {label} Past Papers</p>
         <h1 className="mt-1 text-2xl font-bold text-blue-900 sm:text-3xl">

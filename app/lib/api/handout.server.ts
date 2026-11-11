@@ -24,6 +24,9 @@ import {
 export interface HandoutKey {
   code: string;
   examType: string;
+  /** Real last-modified date from Mongo timestamps. Drives sitemap <lastmod>
+   *  and schema.org dateModified — never fabricate one (see app/sitemap.ts). */
+  updatedAt?: string;
 }
 
 export const EXAM_TYPES = ["midterm", "finalterm"] as const;
