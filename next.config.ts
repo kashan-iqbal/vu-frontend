@@ -31,6 +31,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // Gzip/Brotli-compatible response compression.
   compress: true,
+  // PostHog ingestion paths end with a slash; without this Next strips it
+  // and the rewrite below never matches.
+  skipTrailingSlashRedirect: true,
   images: {
     // Serve modern formats where the browser supports them.
     formats: ["image/avif", "image/webp"],
@@ -46,6 +49,27 @@ const nextConfig: NextConfig = {
       {
         source: "/:path*",
         headers: securityHeaders,
+      },
+    ];
+  },
+  // Reverse-proxy PostHog ingestion through our own domain (api_host: "/ingest"
+  // in instrumentation-client.ts) so browser/content-blocker lists that target
+  // posthog.com / i.posthog.com don't silently drop analytics in production.
+  // Order matters: the specific static/array paths must come before the
+  // catch-all, since Next evaluates rewrites in order.
+  async rewrites() {
+    return [
+      {
+        source: "/ingest/static/:path*",
+        destination: "https://us-assets.i.posthog.com/static/:path*",
+      },
+      {
+        source: "/ingest/array/:path*",
+        destination: "https://us-assets.i.posthog.com/array/:path*",
+      },
+      {
+        source: "/ingest/:path*",
+        destination: "https://us.i.posthog.com/:path*",
       },
     ];
   },
