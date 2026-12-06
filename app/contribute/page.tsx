@@ -6,9 +6,9 @@ import ContributeClient from "../components/ContributeClient";
 // it carries neither the AuthGuard nor that group's robots:noindex — anyone can
 // contribute a PDF without an account.
 export const metadata: Metadata = {
-  title: "Contribute Course PDFs — Help Fellow VU Students",
+  title: "Contribute Course PDFs — Help VU Students",
   description:
-    "Share the handout or notes PDF for a Virtual University course and help other students prepare. No account needed — just add your name, mobile number and the PDF.",
+    "Share a handout or notes PDF for a VU course and help other students prepare. No account needed — just your name, mobile number and the PDF.",
   alternates: { canonical: "/contribute" },
 };
 

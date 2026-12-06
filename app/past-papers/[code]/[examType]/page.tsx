@@ -12,6 +12,7 @@ import {
 import { siteConfig, absoluteUrl } from "@/lib/seo/site";
 import { canonicalCourseCode } from "@/lib/courseCode";
 import { tryListHandoutKeys } from "@/lib/api/handout.server";
+import { composeTitle, clampDescription } from "@/lib/seo/text";
 
 // Cap rendered questions so very large courses don't ship an enormous document
 // (hurts LCP); the rest live in the interactive practice. SEO value is well
@@ -63,14 +64,18 @@ export async function generateMetadata({
 
   const label = termLabel(examType);
   const course = getCourseByCode(codeUpper);
-  const name = course ? `${codeUpper} ${course.title}` : codeUpper;
-  const title = `${name} — ${label} Past Papers & Solved MCQs`;
-  const description = course
-    ? `${mcqs.length}+ solved ${label.toLowerCase()} past paper MCQs for ${codeUpper} (${course.title}) at Virtual University (VU), with correct answers. Free practice — independent VU study tool, not affiliated with VU.`
-    : `Solved ${label.toLowerCase()} past paper MCQs for VU course ${codeUpper}, with correct answers. Independent Virtual University study tool.`;
+
+  // 60/155-char SERP budgets — see app/lib/seo/text.ts for the measurements.
+  // The real MCQ count leads the description: it is the one number that makes
+  // this snippet more clickable than the nine results around it.
+  const title = composeTitle(`${codeUpper} ${label} Past Papers`, course?.title);
+  const subject = course ? ` (${course.title})` : "";
+  const description = clampDescription(
+    `${mcqs.length} solved ${codeUpper}${subject} ${label.toLowerCase()} past paper MCQs with the correct answer marked. Free VU practice, independent study tool.`,
+  );
 
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: { canonical },
     openGraph: {

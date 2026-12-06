@@ -17,11 +17,15 @@ export const siteConfig = {
     /\/$/,
     "",
   ),
-  tagline: "AI Exam Preparation for Virtual University (VU) Students",
-  // Kept close to ~155 chars for search-result display; "independent" signals
-  // the non-affiliation stance without over-claiming.
+  // The homepage title is `${name} — ${tagline}`, so the tagline carries a
+  // ~45-character budget. The old one made it 70 and Google cut it.
+  tagline: "AI Exam Prep for Virtual University Students",
+  // Measured 2026-12-06: the previous value was 184 characters despite a comment
+  // claiming ~155, and it is the fallback description for the homepage and every
+  // page that does not set its own. "Independent" signals the non-affiliation
+  // stance without over-claiming.
   description:
-    "Independent AI-powered exam prep for Virtual University (VU) students: adaptive MCQ practice, solved past-paper MCQs, AI topic explanations and course handouts. Not affiliated with VU.",
+    "Independent AI exam prep for Virtual University (VU) students: adaptive MCQ practice, solved past-paper MCQs, AI explanations and handouts.",
   locale: "en_PK",
   supportEmail: "support@vuexamprep.com",
 

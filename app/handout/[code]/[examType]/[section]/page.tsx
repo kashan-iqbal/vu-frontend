@@ -15,6 +15,12 @@ import {
 import { splitHandout, buildHandoutPages } from "@/lib/handoutSections";
 import { siteConfig, absoluteUrl } from "@/lib/seo/site";
 import { canonicalCourseCode } from "@/lib/courseCode";
+import {
+  clampDescription,
+  clampWords,
+  sectionTopic,
+  TITLE_MAX,
+} from "@/lib/seo/text";
 
 /**
  * One page of a long handout.
@@ -106,15 +112,30 @@ export async function generateMetadata({
 
   const label = termLabel(examType as ExamTypeValue);
   const course = getCourseByCode(codeUpper);
-  const name = course ? `${codeUpper} ${course.title}` : codeUpper;
   const part = `Part ${loaded.index + 1} of ${loaded.pages.length}`;
-  const title = `${loaded.page.title} — ${name} ${label} Handout`;
-  const description = course
-    ? `${loaded.page.title}: ${label.toLowerCase()} handout notes for ${codeUpper} (${course.title}) at Virtual University. ${part}, with MCQ practice and AI topic review. Independent VU study tool — not affiliated with VU.`
-    : `${loaded.page.title}: ${label.toLowerCase()} handout notes for VU course ${codeUpper}. ${part}.`;
+
+  // These were the worst titles on the site: 173 characters carrying two emoji
+  // and the lecture RANGE ("Lecture 23 — Preprocessor → Lecture 28 — Dynamic
+  // Memory Management with Classes in C++") plus the course name twice.
+  // Measured live 2026-12-06. These pages left the sitemap the same day but are
+  // still linked from every handout page and still index,follow, so they are
+  // still crawled and still shown — fixing them is not optional.
+  //
+  // sectionTopic keeps the FIRST lecture only and strips the emoji; the range
+  // doubled the length and added no meaning in a result listing.
+  const topic = sectionTopic(loaded.page.title);
+  const suffix = ` — ${label} Handout`;
+  const topicShort = clampWords(topic, TITLE_MAX - codeUpper.length - 1 - suffix.length);
+  const title = topicShort
+    ? `${codeUpper} ${topicShort}${suffix}`
+    : `${codeUpper} ${label} Handout`;
+  const subject = course ? ` (${course.title})` : "";
+  const description = clampDescription(
+    `${topic} - ${label.toLowerCase()} handout notes for VU ${codeUpper}${subject}. ${part}, with MCQ practice.`,
+  );
 
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: { canonical },
     openGraph: {

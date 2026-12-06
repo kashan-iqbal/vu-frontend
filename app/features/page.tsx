@@ -14,9 +14,9 @@ import { Button } from "@/components/ui/button";
 import Footer from "../components/Footer";
 
 export const metadata: Metadata = {
-  title: "Features — AI Quizzes, Topic Review & Performance Tracking",
+  title: "Features — AI Quizzes, Topic Review & Tracking",
   description:
-    "Explore ExamPrep AI features: adaptive MCQ quizzes that target your weak topics, AI-generated topic reviews you can listen to, course handouts, and detailed performance analytics to boost your exam scores.",
+    "Adaptive MCQ quizzes that target your weak topics, AI topic reviews you can listen to, VU course handouts, and performance analytics.",
   alternates: { canonical: "/features" },
 };
 

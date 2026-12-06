@@ -21,6 +21,7 @@ import {
   buildHandoutPages,
   anchorIndex,
 } from "@/lib/handoutSections";
+import { composeTitle, clampDescription } from "@/lib/seo/text";
 
 const termLabel = (t: ExamTypeValue) =>
   t === "midterm" ? "Midterm" : "Final Term";
@@ -84,14 +85,25 @@ export async function generateMetadata({
 
   const label = termLabel(examType);
   const course = getCourseByCode(codeUpper);
-  const name = course ? `${codeUpper} ${course.title}` : codeUpper;
-  const title = `${name} — ${label} Handouts & MCQs`;
-  const description = course
-    ? `${label} exam preparation for ${codeUpper} (${course.title}) at Virtual University (VU): a concise handout summary, adaptive MCQ practice and AI topic review. Independent VU study tool — not affiliated with VU.`
-    : `${label} handouts and MCQ practice for VU course ${codeUpper}. Independent Virtual University study tool.`;
+
+  // Measured 2026-12-06: this template produced 82-char titles ("CS304 Object
+  // Oriented Programming — Final Term Handouts & MCQs | ExamPrep AI") and
+  // 219-char descriptions, so Google truncated both on nearly every page while
+  // the site sat at positions 6-10 with a 2.3% click-through rate.
+  //
+  // `absolute` opts out of the root layout's " | ExamPrep AI" title template:
+  // those 14 characters buy the course name instead, which is what a student
+  // scanning results actually recognises. Course code FIRST because the GSC
+  // queries are code-led ("eco404 handouts"), course name after the dash, and
+  // composeTitle drops or word-clamps the name when it will not fit 60.
+  const title = composeTitle(`${codeUpper} ${label} Handouts`, course?.title);
+  const subject = course ? ` (${course.title})` : "";
+  const description = clampDescription(
+    `Revise ${codeUpper}${subject} for the VU ${label.toLowerCase()}: a concise handout summary with MCQ practice and AI topic review. Free, independent study tool.`,
+  );
 
   return {
-    title,
+    title: { absolute: title },
     description,
     alternates: { canonical },
     openGraph: {

@@ -8,6 +8,7 @@ import { blogPosts, getPostBySlug, formatDate } from "../../data/blog";
 import Footer from "../../components/Footer";
 import { JsonLd } from "../../components/JsonLd";
 import { siteConfig, absoluteUrl } from "../../lib/seo/site";
+import { clampDescription } from "@/lib/seo/text";
 
 // Pre-render every post at build time.
 export function generateStaticParams() {
@@ -26,8 +27,12 @@ export async function generateMetadata({
   }
   const canonical = `/blog/${post.slug}`;
   return {
-    title: post.title,
-    description: post.description,
+    // `absolute` opts out of the layout's " | ExamPrep AI" suffix, which cost 14
+    // of the ~60 characters Google shows. seoTitle/seoDescription are the short
+    // SERP variants; the long headline stays as the page H1. clampDescription is
+    // the backstop so a new post can never ship an over-length snippet.
+    title: { absolute: post.seoTitle ?? post.title },
+    description: clampDescription(post.seoDescription ?? post.description),
     keywords: post.tags,
     alternates: { canonical },
     openGraph: {

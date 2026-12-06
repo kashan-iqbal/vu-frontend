@@ -46,9 +46,10 @@ export const revalidate = false;
 const CANONICAL = "/courses";
 
 export const metadata: Metadata = {
-  title: "All VU Courses — Handouts, Past Papers & MCQ Practice",
+  // 39 chars + the layout's " | ExamPrep AI" = 53, inside the 60 budget.
+  title: "All VU Courses — Handouts & Past Papers",
   description:
-    "Browse every Virtual University (VU) course with a handout summary or solved past-paper MCQs on ExamPrep AI. Midterm and final term prep for 140+ courses. Independent study tool — not affiliated with VU.",
+    "Browse every Virtual University (VU) course with a handout summary or solved past-paper MCQs. Midterm and final term prep for 140+ courses.",
   alternates: { canonical: CANONICAL },
   openGraph: {
     title: `All VU Courses — Handouts, Past Papers & MCQ Practice | ${siteConfig.name}`,

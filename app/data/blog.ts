@@ -1,7 +1,24 @@
 export interface BlogPost {
   slug: string;
+  /** The headline. Rendered as the page H1, so it may be long and readable. */
   title: string;
   description: string; // used for meta description + card excerpt
+  /**
+   * Short variants for SEARCH RESULTS only, when `title`/`description` exceed
+   * what Google displays (~60 and ~155 characters).
+   *
+   * Measured 2026-12-06 on the built output: 17 of 19 posts had titles over the
+   * budget once the layout's " | ExamPrep AI" suffix was added (worst 92) and 15
+   * had descriptions over it (worst 189). Every one was being cut mid-phrase in
+   * results while the blog was the site's best-performing section.
+   *
+   * These are SEPARATE fields rather than shortened headlines on purpose: an
+   * 88-character H1 reads well on the page and is good for the reader, it is
+   * only the SERP that has a budget. Shortening `title` would have degraded the
+   * article to fix the snippet. Omit when the headline already fits.
+   */
+  seoTitle?: string;
+  seoDescription?: string;
   date: string; // ISO
   readTime: string;
   tags: string[];
@@ -15,6 +32,8 @@ export const blogPosts: BlogPost[] = [
       "VU Grading Scheme and GPA Explained: How Virtual University Marks Work",
     description:
       "Understand the Virtual University (VU) grading scheme and GPA: how assignments, quizzes, GDB, midterm and final term add up, grade letters, CGPA, and how to protect your GPA.",
+    seoTitle: "VU Grading Scheme & GPA Explained",
+    seoDescription: "How VU grades work: assignment, quiz, GDB, midterm and final term weightings, grade letters, CGPA, and how to protect your GPA.",
     date: "2026-06-24",
     readTime: "7 min read",
     tags: ["Virtual University", "Grading Scheme", "GPA"],
@@ -67,6 +86,8 @@ The VU grading scheme rewards consistency more than last-minute heroics. Secure 
       "VU Exam Pattern: Midterm, Final Term, Quizzes, GDB and Assignments",
     description:
       "A clear guide to the Virtual University (VU) exam pattern — how midterm and final term work, the MCQ vs subjective split, quizzes, GDB and assignments, and how to prepare for each.",
+    seoTitle: "VU Exam Pattern: Midterm, Final Term, Quizzes & GDB",
+    seoDescription: "How VU midterm and final term exams work: the MCQ vs subjective split, quizzes, GDB and assignments, and how to prepare for each.",
     date: "2026-06-30",
     readTime: "8 min read",
     tags: ["Virtual University", "Exam Pattern", "Final Term", "Midterm"],
@@ -113,6 +134,8 @@ Ready to practise? Explore [what the platform offers](/features) and start turni
     title: "VU Midterm Preparation Guide: Score High With Focused Practice",
     description:
       "A practical Virtual University (VU) midterm preparation guide — what to revise, how to use handouts, MCQ practice with weak-topic targeting, and a week-before plan to boost your score.",
+    seoTitle: "VU Midterm Preparation Guide",
+    seoDescription: "What to revise for the VU midterm, how to use handouts, MCQ practice that targets weak topics, and a week-before study plan.",
     date: "2026-07-01",
     readTime: "7 min read",
     tags: ["Virtual University", "Midterm", "Study Guide"],
@@ -165,6 +188,8 @@ A strong VU midterm is mostly about **focus, not hours**: revise the right lectu
     title: "How to Prepare for Final Term Exams: A Complete Study Guide",
     description:
       "A practical, step-by-step study guide to prepare for university final term exams — build a realistic timetable, revise the right topics, and practice with MCQs to boost your score.",
+    seoTitle: "How to Prepare for Final Term Exams",
+    seoDescription: "A step-by-step final term study guide: build a realistic timetable, revise the right topics, and practise with MCQs to lift your score.",
     date: "2026-05-12",
     readTime: "7 min read",
     tags: ["Exam Preparation", "Study Guide", "Final Term"],
@@ -207,6 +232,7 @@ Smart preparation beats long preparation. Build a focused timetable, target your
     title: "10 Proven Tips to Ace MCQ Exams",
     description:
       "Master multiple-choice exams with 10 practical tips — from reading questions carefully and eliminating wrong options to timing, active recall, and learning from every mistake.",
+    seoDescription: "Ten practical ways to score higher on multiple-choice exams: read the question properly, eliminate wrong options, manage time, learn from mistakes.",
     date: "2026-05-28",
     readTime: "6 min read",
     tags: ["MCQ Tips", "Exam Strategy", "Study Tips"],
@@ -261,6 +287,8 @@ MCQ success is a skill you can train. Combine smart test-taking technique with c
     title: "How AI Is Changing Exam Preparation (and How to Use It)",
     description:
       "Discover how AI study tools help students learn faster — personalised practice, instant explanations, weak-topic detection, and smarter revision. A practical look at using AI for exam prep.",
+    seoTitle: "How AI Is Changing Exam Preparation",
+    seoDescription: "How AI study tools help you learn faster: personalised practice, instant explanations, weak-topic detection and smarter revision.",
     date: "2026-06-10",
     readTime: "6 min read",
     tags: ["AI", "Study Tools", "Exam Preparation"],
@@ -302,6 +330,7 @@ AI won't pass the exam for you — but used wisely, it helps you study the right
     title: "VU Solved Papers vs Adaptive MCQ Practice: Which Wins?",
     description:
       "VU solved papers or adaptive MCQ practice? Compare both study methods and see which one really lifts your Virtual University midterm and final term marks.",
+    seoTitle: "VU Solved Papers vs Adaptive MCQ Practice",
     date: "2026-08-06",
     readTime: "8 min read",
     tags: [
@@ -433,6 +462,8 @@ For raising your score, yes — because it identifies and re-tests your weak top
       "VU GDB Solution: How to Write a Graded Discussion Board Answer (with Examples)",
     description:
       "How to write a Virtual University (VU) GDB answer that scores full marks: what a Graded Discussion Board is, the structure to use, timing rules, and worked examples.",
+    seoTitle: "VU GDB Solution: How to Write a Winning Answer",
+    seoDescription: "How to write a VU GDB answer that scores full marks: what a Graded Discussion Board is, the structure to use, timing rules, and examples.",
     date: "2026-08-16",
     readTime: "7 min read",
     tags: ["Virtual University", "GDB", "Assessment"],
@@ -519,6 +550,8 @@ A GDB is free marks for anyone who shows up on time with a focused, original ans
       "How to Calculate Your VU GPA and CGPA (Step-by-Step, with Examples)",
     description:
       "A clear step-by-step guide to calculating your Virtual University (VU) GPA and CGPA on the 4.0 scale: grade points, credit-weighting, worked examples, and how to protect your CGPA.",
+    seoTitle: "How to Calculate Your VU GPA and CGPA",
+    seoDescription: "Calculate your VU GPA and CGPA on the 4.0 scale: grade points, credit weighting, worked examples, and how to protect your CGPA.",
     date: "2026-08-16",
     readTime: "8 min read",
     tags: ["Virtual University", "GPA", "CGPA"],
@@ -604,6 +637,8 @@ Calculating your VU GPA and CGPA is just a credit-weighted average of grade poin
       "VU Assignment Guide: How to Solve and Submit on VULMS Without Losing Marks",
     description:
       "How to solve and submit Virtual University (VU) assignments on VULMS the right way: file format, deadlines, plagiarism, and the easy marks most students throw away.",
+    seoTitle: "VU Assignment Guide: Solve & Submit on VULMS",
+    seoDescription: "How to solve and submit VU assignments on VULMS: file format, deadlines, plagiarism, and the easy marks most students throw away.",
     date: "2026-08-16",
     readTime: "7 min read",
     tags: ["Virtual University", "Assignments", "VULMS"],
@@ -674,6 +709,8 @@ Assignment marks are yours to keep if you answer every part in your own words an
       "VU Online Quiz Preparation: Rules, Timer Strategy, and How to Score Full Marks",
     description:
       "How Virtual University (VU) online quizzes work and how to score full marks: the timer rules, a short preparation routine, and the mistakes that cost VU students easy quiz marks.",
+    seoTitle: "VU Online Quiz Preparation & Timer Strategy",
+    seoDescription: "How VU online quizzes work and how to score full marks: the timer rules, a short preparation routine, and the mistakes that cost marks.",
     date: "2026-08-16",
     readTime: "6 min read",
     tags: ["Virtual University", "Quizzes", "Exam Strategy"],
@@ -739,6 +776,8 @@ VU quizzes are free marks for anyone who does a short, active revision session f
       "The Last 3 Days: A VU Crash Study Plan for Midterm and Final Term",
     description:
       "A realistic 3-day crash study plan for Virtual University (VU) exams: what to prioritise, an hour-by-hour breakdown, and how to fix your weak topics before exam day.",
+    seoTitle: "VU Crash Study Plan: The Last 3 Days",
+    seoDescription: "A realistic 3-day crash plan for VU exams: what to prioritise, an hour-by-hour breakdown, and how to fix weak topics before exam day.",
     date: "2026-08-16",
     readTime: "8 min read",
     tags: ["Virtual University", "Exam Strategy", "Study Plan"],
@@ -811,6 +850,8 @@ Three days is enough if you diagnose first, fix weak high-value topics with hand
       "VULMS Guide: How to Log In, Use the Dashboard, and Find Every Feature",
     description:
       "A beginner-friendly guide to VULMS, the Virtual University (VU) learning management system: how to log in, read your dashboard, and find lectures, assignments, GDBs, quizzes, and results.",
+    seoTitle: "VULMS Guide: Login, Dashboard & Features",
+    seoDescription: "A beginner's guide to VULMS: how to log in, read your dashboard, and find lectures, assignments, GDBs, quizzes and results.",
     date: "2026-08-16",
     readTime: "7 min read",
     tags: ["Virtual University", "VULMS", "Guide"],
@@ -943,6 +984,7 @@ Check your VU result inside VULMS, read each course's letter grade on the 4.0 sc
       "VU Date Sheet: How to Find Your Midterm and Final Term Exam Schedule",
     description:
       "How to find your Virtual University (VU) date sheet for midterm and final term exams on VULMS, how to read it, and how to plan your preparation around it.",
+    seoTitle: "VU Date Sheet: How to Check Your Exam Schedule",
     date: "2026-08-16",
     readTime: "6 min read",
     tags: ["Virtual University", "Date Sheet", "Exams"],
@@ -1007,6 +1049,7 @@ Find your VU date sheet on VULMS as soon as it is announced, note the date, time
       "VU Paper Rechecking and Rescrutiny: How to Apply if Your Grade Looks Wrong",
     description:
       "How the Virtual University (VU) paper rechecking and rescrutiny process works, when to apply, what to realistically expect, and how to protect your marks.",
+    seoTitle: "VU Paper Rechecking & Rescrutiny: How to Apply",
     date: "2026-08-16",
     readTime: "6 min read",
     tags: ["Virtual University", "Rechecking", "Result"],
@@ -1071,6 +1114,8 @@ If a VU result looks genuinely wrong, use the official rechecking process — bu
       "How to Study from VU Handouts Effectively (Not Just Re-read Them)",
     description:
       "How to study from Virtual University (VU) handouts effectively: active reading, self-testing, and turning handout content into exam-ready recall instead of passive re-reading.",
+    seoTitle: "How to Study from VU Handouts Effectively",
+    seoDescription: "Active reading, self-testing, and turning VU handout content into exam-ready recall instead of passive re-reading.",
     date: "2026-08-16",
     readTime: "7 min read",
     tags: ["Virtual University", "Study Tips", "Handouts"],
@@ -1140,6 +1185,8 @@ Use VU handouts as a tool for active recall, not a book to skim. Read a section,
       "How to Answer VU MCQs Faster and More Accurately Under the Timer",
     description:
       "Practical techniques to answer Virtual University (VU) MCQs faster and more accurately under the exam timer: reading the question right, eliminating options, and managing time.",
+    seoTitle: "How to Answer VU MCQs Faster Under the Timer",
+    seoDescription: "Techniques to answer VU MCQs faster and more accurately: read the question right, eliminate options, and manage the exam timer.",
     date: "2026-08-16",
     readTime: "6 min read",
     tags: ["Virtual University", "MCQs", "Exam Strategy"],
@@ -1206,6 +1253,8 @@ Answer VU MCQs faster by preparing so recall is automatic, then read each questi
       "Common Mistakes VU Students Make in the Final Term (and How to Avoid Them)",
     description:
       "The most common mistakes Virtual University (VU) students make in the final term — from ignoring easy marks to poor exam-day setup — and exactly how to avoid each one.",
+    seoTitle: "Common VU Final Term Mistakes (and How to Avoid Them)",
+    seoDescription: "The most common mistakes VU students make in the final term, from ignoring easy marks to poor exam-day setup, and how to avoid each one.",
     date: "2026-08-16",
     readTime: "7 min read",
     tags: ["Virtual University", "Final Term", "Exam Strategy"],

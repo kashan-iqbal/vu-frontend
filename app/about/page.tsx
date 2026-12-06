@@ -6,9 +6,9 @@ import Footer from "../components/Footer";
 import { siteConfig } from "../lib/seo/site";
 
 export const metadata: Metadata = {
-  title: "About Us — Our Mission to Help VU Students Succeed",
+  title: "About — Helping VU Students Prepare Smarter",
   description:
-    "ExamPrep AI is an independent study platform built to help Virtual University of Pakistan (VU) students prepare smarter with adaptive MCQ practice and AI explanations. Learn who builds it, why, and our non-affiliation with VU.",
+    "An independent study platform helping Virtual University of Pakistan (VU) students prepare with adaptive MCQ practice and AI explanations.",
   alternates: { canonical: "/about" },
 };
 

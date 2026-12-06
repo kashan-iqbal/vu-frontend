@@ -6,6 +6,7 @@ import {
   fetchContentJson,
   tryFetchContentJson,
 } from "./upstream";
+import { isPublishableCourseCode } from "../courseCode";
 
 /**
  * Server-side past-paper MCQ fetchers for the public /past-papers SSG pages and
@@ -45,7 +46,11 @@ function parseKeys(data: unknown): PastQuizKey[] {
   if (!Array.isArray(data)) return [];
   return data.filter(
     (k): k is PastQuizKey =>
-      typeof k?.code === "string" && isExamType(k?.examType),
+      typeof k?.code === "string" &&
+      isExamType(k?.examType) &&
+      // Drops non-course codes such as MISC before they can become a page.
+      // See isPublishableCourseCode for why the filter lives at this boundary.
+      isPublishableCourseCode(k.code),
   );
 }
 
