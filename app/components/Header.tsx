@@ -18,7 +18,7 @@ const AUTH_PAGES = ["/login", "/signup", "/forgot-password"];
 // linking), not just the footer.
 const NAV_LINKS = [
   { label: "Features", href: "/features" },
-  { label: "Courses", href: "/course" },
+  { label: "Courses", href: "/courses" },
   { label: "GDB Help", href: "/gdb-help" },
   { label: "Blog", href: "/blog" },
   { label: "About", href: "/about" },

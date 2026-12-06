@@ -1,9 +1,8 @@
 import type { MetadataRoute } from "next";
 import { siteConfig } from "./lib/seo/site";
 import { blogPosts } from "./data/blog";
-import { listHandoutKeys, getHandoutContent } from "./lib/api/handout.server";
+import { listHandoutKeys } from "./lib/api/handout.server";
 import { listPastQuizKeys } from "./lib/api/pastQuiz.server";
-import { splitHandout, buildHandoutPages } from "./lib/handoutSections";
 
 /**
  * Dynamic XML sitemap covering only publicly indexable pages (marketing, blog,
@@ -76,27 +75,30 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.6,
   }));
 
-  // Long handouts are split into ~50 KB parts, each its own indexable URL — the
-  // single-page template averaged 466 KB of HTML and the heaviest pages could not
-  // finish loading under Lighthouse's mobile throttling at all. Parts carry a
-  // LOWER priority than their index page: the index is the canonical entry point
-  // for "<CODE> handouts" queries, while a part targets its own narrower topic.
-  // Handouts already small enough are not split and contribute no extra URLs.
-  const handoutPartRoutes: MetadataRoute.Sitemap = (
-    await Promise.all(
-      handoutKeys.map(async (k) => {
-        const handout = await getHandoutContent(k.code, k.examType);
-        if (!handout?.content) return [];
-        return buildHandoutPages(splitHandout(handout.content)).map((part) => ({
-          url: `${base}/handout/${k.code}/${k.examType}/${part.slug}`,
-          // A part changes exactly when its parent handout does.
-          ...(k.updatedAt ? { lastModified: new Date(k.updatedAt) } : {}),
-          changeFrequency: "monthly" as const,
-          priority: 0.5,
-        }));
-      }),
-    )
-  ).flat();
+  // ── HANDOUT PART URLS ARE DELIBERATELY NOT SUBMITTED (2026-12-06) ──
+  //
+  // The 1,319 part URLs used to be listed here. Removing them is a CRAWL-BUDGET
+  // decision, not a quality one: the pages stay live, stay indexable and stay
+  // linked from their term page, so Google can still reach and index them. They
+  // are simply no longer *requested* all at once.
+  //
+  // WHY, measured from the GSC Page Indexing export:
+  //   Oct  5-23 (571 URLs known):  indexed 46 -> 138,  +5.11 pages/day
+  //   Oct 24     publishing the parts took known URLs 571 -> 1,996 (3.5x)
+  //   Oct 24 - Nov 30 (1,996 known): indexed 214 -> 202, -0.32 pages/day
+  //
+  // A working recovery stopped dead the day the URL count quadrupled. Crawl
+  // budget is allocated by site authority, not by how many URLs you submit, so
+  // 3.5x the URLs meant the same budget spread thin and nothing crawled deeply
+  // enough to index. A 24-URL sample found 0 of the part pages had EVER been
+  // crawled, 37 days after publication.
+  //
+  // It compounded with robots.txt blocking /courses (fixed in the same commit):
+  // the parts had no internal links either, so no PageRank justified the crawl.
+  //
+  // HOW TO RE-ADD: wait until coverage is back above 25% and climbing, then add
+  // the parts back in batches of ~200 (slice handoutKeys), not all 1,319 at once.
+  // The generator still exists - buildHandoutPages() in lib/handoutSections.ts.
 
   // Only pairs that actually have past-paper MCQs (count-gated server-side), so we
   // never submit an empty past-papers page.
@@ -123,7 +125,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...staticRoutes,
     ...blogRoutes,
     ...handoutRoutes,
-    ...handoutPartRoutes,
     ...pastPaperRoutes,
   ];
 }

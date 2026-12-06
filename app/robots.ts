@@ -22,7 +22,21 @@ export default function robots(): MetadataRoute.Robots {
         userAgent: "*",
         allow: "/",
         disallow: [
-          "/course",
+          // `/course` (singular) is the AUTHED app screen and must stay blocked —
+          // but robots.txt matching is PREFIX-based, so a bare "/course" also
+          // blocked **/courses**, the public directory that is the only crawl
+          // path into all 436 handout and past-paper pages.
+          //
+          // Measured 2026-11-15: Lighthouse reported /courses as "Page is blocked
+          // from indexing" (SEO score 66 vs 100 everywhere else) and Search
+          // Console still called it "URL is unknown to Google" after TWO sitemap
+          // fetches. The entire orphan fix was inert because of this one line.
+          //
+          // `$` anchors the match to the end of the URL, and the explicit "/course/"
+          // covers /course/<id>. Both are Google-supported. Do not collapse these
+          // back into a bare "/course".
+          "/course$",
+          "/course/",
           "/quiz/",
           "/topic-review/",
           "/ai-chat/",
