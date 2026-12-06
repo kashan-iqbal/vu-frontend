@@ -4,6 +4,7 @@ import { JsonLd } from "@/components/JsonLd";
 import Footer from "@/components/Footer";
 import { getCourseByCode, getRelatedCourses } from "@/lib/courses";
 import {
+  EXAM_TYPES,
   getPastMcqs,
   isExamType,
   listPastQuizKeys,
@@ -13,6 +14,7 @@ import { siteConfig, absoluteUrl } from "@/lib/seo/site";
 import { canonicalCourseCode } from "@/lib/courseCode";
 import { tryListHandoutKeys } from "@/lib/api/handout.server";
 import { composeTitle, clampDescription } from "@/lib/seo/text";
+import { pickRelatedCodes } from "@/lib/seo/relatedLinks";
 
 // Cap rendered questions so very large courses don't ship an enormous document
 // (hurts LCP); the rest live in the interactive practice. SEO value is well
@@ -105,7 +107,7 @@ export default async function Page({
   const name = course ? `${codeUpper} — ${course.title}` : `${codeUpper} Past Papers`;
   const canonical = absoluteUrl(`/past-papers/${codeUpper}/${examType}`);
   const shown = mcqs.slice(0, MAX_RENDERED);
-  const related = getRelatedCourses(codeUpper, 6);
+  const otherTerm = EXAM_TYPES.find((t) => t !== examType) as ExamTypeValue;
 
   // This page used to link to the handout UNCONDITIONALLY, while the handout page
   // guarded its link back. For a course with MCQs but no handout that was a link
@@ -131,9 +133,40 @@ export default async function Page({
   const existingPast = new Set(
     pastKeys.map((k) => `${k.code.toUpperCase()}/${k.examType}`),
   );
-  const relatedWithPapers = related.filter((c) =>
-    existingPast.has(`${c.code.toUpperCase()}/${examType}`),
+
+  // ── OUTGOING LINKS: these pages used to be crawl dead-ends ──
+  //
+  // Measured on the built output 2026-12-06, outgoing links in the page BODY
+  // (excluding the 18 header/footer links every page carries):
+  //
+  //   /past-papers/ACC301/finalterm   0
+  //   /past-papers/CS201/finalterm    3
+  //   /past-papers/ENG301/midterm     5
+  //
+  // The old line was `getRelatedCourses(codeUpper, 6)` filtered to the codes
+  // with papers for this term, which collapses to zero whenever the course is
+  // absent from the static catalogue (ACC301 is one of 24 such codes) or none of
+  // its subject siblings has papers for this exact term. See lib/seo/relatedLinks
+  // for the cascade that replaces it — it is driven by the keys that EXIST, so it
+  // cannot emit a link into a 404 and cannot come back empty.
+  //
+  // `getRelatedCourses` is still the FIRST tier; asking it for a wide slice makes
+  // it a candidate pool rather than the final answer.
+  const subjectSiblings = getRelatedCourses(codeUpper, 40).map((c) =>
+    c.code.toUpperCase(),
   );
+  const relatedCodes = pickRelatedCodes({
+    code: codeUpper,
+    examType,
+    keys: pastKeys,
+    subjectSiblings,
+    limit: 10,
+  });
+
+  // The same course's OTHER exam type. The handout template has always linked
+  // this; the past-paper template never did, even though it is the single most
+  // relevant next page for a student already revising this course.
+  const hasOtherTermPapers = existingPast.has(`${codeUpper}/${otherTerm}`);
 
   // ── Quiz / Question structured data (AEO + Google practice problems) ──
   //
@@ -242,6 +275,19 @@ export default async function Page({
             .
           </p>
         )}
+        {hasOtherTermPapers && (
+          <p className="mt-2 text-sm text-slate-500">
+            Also sitting the {termLabel(otherTerm).toLowerCase()}?{" "}
+            <a
+              className="font-medium text-teal-600 hover:text-teal-700"
+              href={`/past-papers/${codeUpper}/${otherTerm}`}
+            >
+              Practise the {codeUpper} {termLabel(otherTerm).toLowerCase()} past
+              paper MCQs
+            </a>
+            .
+          </p>
+        )}
       </div>
 
       <ol className="mx-auto mt-8 max-w-3xl space-y-6 px-4 pb-6">
@@ -281,17 +327,34 @@ export default async function Page({
         </p>
       )}
 
-      {relatedWithPapers.length > 0 && (
-        <nav aria-label="Related VU courses" className="mx-auto max-w-3xl px-4 pb-12">
-          <h2 className="text-sm font-semibold text-blue-900">Related VU courses</h2>
+      {relatedCodes.length > 0 && (
+        <nav
+          aria-label="More VU past papers"
+          className="mx-auto max-w-3xl px-4 pb-12"
+        >
+          {/* "More" rather than "Related": the cascade's third tier is a
+              deterministic top-up across the whole catalogue, so calling every
+              entry topically related would overstate it. */}
+          <h2 className="text-sm font-semibold text-blue-900">
+            More VU {label.toLowerCase()} past papers
+          </h2>
           <ul className="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 sm:grid-cols-2">
-            {relatedWithPapers.map((c) => (
-              <li key={c.code}>
-                <a className="text-sm text-teal-600 hover:text-teal-700" href={`/past-papers/${c.code.toUpperCase()}/${examType}`}>
-                  {c.code.toUpperCase()} — {c.title} {label.toLowerCase()} past papers
-                </a>
-              </li>
-            ))}
+            {relatedCodes.map((c) => {
+              // The catalogue knows only 289 of the codes; the rest link by code
+              // alone rather than printing a placeholder name.
+              const title = getCourseByCode(c)?.title;
+              return (
+                <li key={c}>
+                  <a
+                    className="text-sm text-teal-600 hover:text-teal-700"
+                    href={`/past-papers/${c}/${examType}`}
+                  >
+                    {title ? `${c} — ${title}` : c} {label.toLowerCase()} past
+                    papers
+                  </a>
+                </li>
+              );
+            })}
           </ul>
         </nav>
       )}

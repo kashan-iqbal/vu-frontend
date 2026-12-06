@@ -39,7 +39,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     .at(-1);
 
   const staticRoutes: MetadataRoute.Sitemap = [
-    { url: `${base}/`, changeFrequency: "weekly", priority: 1 },
+    // `base`, NOT `${base}/` — the homepage's own canonical is the no-slash
+    // spelling and we cannot change that: Next normalises trailing slashes out of
+    // every metadata URL while `trailingSlash` is false, so even an explicit
+    // `absoluteUrl("/")` in app/page.tsx renders as https://vuexamprep.com
+    // (verified on the built output 2026-12-06). Google normalises the two to the
+    // same URL, so this is only about our own signals agreeing; the sitemap is
+    // the side that can bend without touching all 1,783 other URLs.
+    { url: base, changeFrequency: "weekly", priority: 1 },
     // The public course directory — the crawl entry point into all 436 handout and
     // past-paper pages, which had zero inbound internal links before 2026-10-31.
     // High priority because it is now the hub the whole content surface hangs off.

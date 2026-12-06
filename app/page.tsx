@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 import {
@@ -10,6 +11,30 @@ import {
 import Link from "next/link";
 import Footer from "./components/Footer";
 import Testimonials from "./components/Testimonials";
+import { absoluteUrl } from "./lib/seo/site";
+
+/**
+ * The homepage is the ONLY page that was relying on the root layout's
+ * `alternates: { canonical: "/" }` default. That default has been removed (see
+ * the note in app/layout.tsx — it is what consolidated ~180 pages away in
+ * August 2026), so the homepage now declares its own.
+ *
+ * It renders WITHOUT a trailing slash — `https://vuexamprep.com` — and that is
+ * not a choice made here. Next normalises trailing slashes out of every metadata
+ * URL while `trailingSlash` is false, so `absoluteUrl("/")` and a bare `"/"`
+ * both come out the same way (measured on the built output 2026-12-06).
+ * sitemap.ts used to submit `https://vuexamprep.com/`, so our own two signals
+ * spelled the homepage differently; the sitemap was changed to match this,
+ * because it was the side that could bend without touching 1,783 other URLs.
+ * `absoluteUrl("/")` is kept over a bare `"/"` only so this reads as a
+ * deliberate declaration rather than a leftover of the removed layout default.
+ *
+ * Title and description still come from the layout: this merges into it rather
+ * than replacing it, so the homepage keeps `${name} — ${tagline}`.
+ */
+export const metadata: Metadata = {
+  alternates: { canonical: absoluteUrl("/") },
+};
 
 /**
  * Landing Page - Modern Academic Minimalism Design
@@ -20,36 +45,65 @@ export default function Landing() {
   // NOTE: the "AI-Powered Chat" card was removed — the /ai-chat route it pointed
   // at was never wired to a backend, so the landing page was advertising a
   // feature that did not exist. Re-add it only when the chat actually ships.
+  /**
+   * Each card is a LINK. They used to be inert <div>s that looked clickable
+   * (hover border, hover shadow, pointer-friendly padding) and did nothing,
+   * which is the worst of both worlds: it reads as interactive and dead-ends.
+   *
+   * `href` is on the data, not the markup, so the destination for a card is
+   * obvious and changeable in one place.
+   *
+   * THE RULE: a card goes to /courses when clicking it means "start now" — all
+   * of those features need you to pick a course first — and to /features when it
+   * means "tell me more", which is the case for anything that needs an account
+   * and a history behind it before there is anything to show.
+   *
+   * NOT /course (singular). That is the legacy route: robots.txt carries
+   * `Disallow: /course$` and `Disallow: /course/`, and the page is noindex. The
+   * prefix form of that rule is what blocked /courses too and killed the only
+   * crawl path into the whole catalogue; 7 public CTAs still pointing at the
+   * blocked route were fixed in ceab7b7. Linking it from the homepage would walk
+   * users and crawlers straight back into it.
+   */
   const features = [
     {
       icon: BarChart3,
       title: "Smart MCQ Generator",
       description:
         "Generate unlimited practice questions tailored to your course and difficulty level",
+      href: "/courses",
     },
     {
       icon: Award,
       title: "Performance Analytics",
       description:
         "Track your progress with detailed insights and personalized improvement recommendations",
+      href: "/features",
     },
     {
       icon: Zap,
       title: "Quick Learning",
       description:
         "Learn efficiently with bite-sized content and focused study sessions",
+      href: "/courses",
     },
     {
       icon: MessageSquare,
       title: "Interactive Learning",
       description:
         "Engage with content through interactive quizzes and real-time feedback",
+      href: "/courses",
     },
     {
       icon: BookOpen,
       title: "Comprehensive Courses",
+      // Was "all major Computer Science topics", which was simply untrue: the
+      // catalogue spans management, education, psychology, the sciences and
+      // languages, and the EDU block alone is 13 courses. A false claim on the
+      // homepage is worse than a vague one.
       description:
-        "Access structured courses covering all major Computer Science topics",
+        "Handout summaries and solved past papers across every VU faculty — computing, management, education, sciences and languages",
+      href: "/courses",
     },
   ];
 
@@ -141,20 +195,23 @@ export default function Landing() {
             {features.map((feature, index) => {
               const Icon = feature.icon;
               return (
-                <div
+                <Link
                   key={index}
-                  className="bg-white p-8 rounded-xl border border-slate-200 hover:border-teal-300 hover:shadow-lg transition-all duration-300"
+                  href={feature.href}
+                  // `block` so the whole card is the hit area, not just the text,
+                  // and a visible focus ring because this is now a real tab stop.
+                  className="group block bg-white p-8 rounded-xl border border-slate-200 hover:border-teal-300 hover:shadow-lg transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 focus-visible:ring-offset-2"
                 >
                   <div className="w-12 h-12 bg-teal-100 rounded-lg flex items-center justify-center mb-4">
                     <Icon className="w-6 h-6 text-teal-600" />
                   </div>
-                  <h3 className="text-xl font-bold text-blue-900 mb-2">
+                  <h3 className="text-xl font-bold text-blue-900 mb-2 group-hover:text-teal-700">
                     {feature.title}
                   </h3>
                   <p className="text-slate-600 leading-relaxed">
                     {feature.description}
                   </p>
-                </div>
+                </Link>
               );
             })}
           </div>

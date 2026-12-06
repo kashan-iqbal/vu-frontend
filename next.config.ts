@@ -84,6 +84,35 @@ const nextConfig: NextConfig = {
         destination: "https://vuexamprep.com/:path*",
         permanent: true,
       },
+      // ── Trailing-slash duplicates ──
+      //
+      // Measured on production 2026-12-06: /courses AND /courses/ both returned
+      // 200 with no redirect, as did /handout/CS201/finalterm/. Every indexable
+      // URL had a slashed twin.
+      //
+      // CAUSE: `skipTrailingSlashRedirect: true` above. It is there because
+      // PostHog's ingestion paths end in a slash and Next would otherwise strip
+      // it before the /ingest rewrite could match — but it also switched off
+      // Next's normal trailing-slash normalisation for the whole site.
+      //
+      // So the redirect is restored explicitly, with /ingest carved out. The
+      // negative lookahead is load-bearing: `redirects()` runs BEFORE
+      // `rewrites()`, so without it this rule would strip the slash PostHog
+      // needs and silently break analytics — the exact thing
+      // skipTrailingSlashRedirect was added to prevent.
+      //
+      // Done here rather than in middleware.ts on purpose: this resolves at the
+      // routing layer, so no page pays for an edge hop (see the scoping note on
+      // middleware's matcher).
+      //
+      // Low severity on its own — every page self-canonicals to the unslashed
+      // form, so Google was already picking correctly. This stops it being a
+      // judgement call.
+      {
+        source: "/:path((?!ingest$|ingest/).+)/",
+        destination: "/:path",
+        permanent: true,
+      },
       // 73 handout URLs that earned Google impressions and then started returning a
       // hard 404 when the backend stopped serving their content. A 301 moves what
       // ranking equity remains to the nearest live page instead of discarding it.

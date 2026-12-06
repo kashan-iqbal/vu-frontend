@@ -42,9 +42,26 @@ export const metadata: Metadata = {
   authors: [{ name: siteConfig.name }],
   creator: siteConfig.name,
   publisher: siteConfig.name,
-  alternates: {
-    canonical: "/",
-  },
+  /**
+   * NO `alternates.canonical` DEFAULT HERE — ON PURPOSE.
+   *
+   * This used to read `alternates: { canonical: "/" }`. Because Next merges
+   * layout metadata into every page beneath it, any page that did not set its
+   * own canonical silently declared itself a duplicate of the homepage. That is
+   * the mechanism that consolidated ~180 real pages away in August 2026: a
+   * handful of broken handout pages inherited it, Google folded them into "/",
+   * and the whole cluster followed.
+   *
+   * It was re-armed as recently as 2026-12-06, when all eight /admin pages were
+   * found serving `<link rel="canonical" href="https://vuexamprep.com">`.
+   *
+   * Every indexable route now sets its own canonical, including the homepage in
+   * app/page.tsx — verified across 1,782 prerendered pages. Leaving the default
+   * out means the next page someone adds and forgets gets NO canonical, which
+   * costs nothing, instead of a confident lie about being the homepage.
+   *
+   * If you ever need a default again, make it a helper that takes the real path.
+   */
   openGraph: {
     type: "website",
     siteName: siteConfig.name,

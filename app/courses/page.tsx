@@ -136,8 +136,31 @@ export default async function Page() {
     },
   };
 
+  /**
+   * The second crumb of the trail the handout and lecture-section pages already
+   * declare ("Home / All VU courses / …"), so the hub those pages point back to
+   * now names itself the same way. Two items is a short trail, but an
+   * inconsistent one is worse than a short one: Google builds the breadcrumb it
+   * shows from what each page claims, and this page was the only link in the
+   * chain staying silent.
+   */
+  const breadcrumbLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: siteConfig.url },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "All VU courses",
+        item: absoluteUrl(CANONICAL),
+      },
+    ],
+  };
+
   return (
     <>
+      <JsonLd data={breadcrumbLd} />
       <JsonLd data={collectionLd} />
 
       <div className="mx-auto max-w-5xl px-4 pt-10">

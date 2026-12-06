@@ -1014,6 +1014,96 @@ export const coursesBySubject = {
       "link": "https://drive.google.com/uc?export=download&id=1f1foSGeHJ64NNPZe6Wc6Zs3JItfKyJRi"
     }
   ],
+  /**
+   * SOURCE: VU's own Open Courseware catalogue, https://ocw.vu.edu.pk/Courses.aspx
+   * (fetched 2026-12-06). NOT a third-party VU bookshop, several of which
+   * disagreed with each other on these codes.
+   *
+   * WHY these were missing and why it mattered: 23 codes with live handout or
+   * past-paper pages had no catalogue entry, so `getCourseByCode` returned
+   * undefined and those pages rendered "EDU301 Midterm Handouts" with a generic
+   * description — unrankable for "edu301 general methods of teaching", which is
+   * how students actually search. The same gap also emptied the related-course
+   * block (see lib/seo/relatedLinks), because tier 1 reads this file.
+   *
+   * The parse was checked against codes already present before being trusted:
+   * it returned "Introduction to Programming" for CS201, "Business Communication"
+   * for ENG301 and "Calculus II" for MTH301, all matching this file exactly.
+   *
+   * `credits` and `link` are omitted rather than filled with plausible values.
+   * Both are optional on the Course interface; `credits` feeds
+   * `Course.numberOfCredits` in JSON-LD and `link` is a real handout PDF, so a
+   * guess at either would be a published false statement.
+   *
+   * NOT ADDED, deliberately — 7 codes are still generic because no VU source
+   * confirms them, and several look like data-entry variants that belong fixed
+   * in the backend rather than papered over here:
+   *   MGM628   OCW has MGMT628 "Organizational Development" (already in this
+   *            file) and MGM628's handout opens on "Leading and Managing
+   *            Change" — almost certainly the same course, mistyped.
+   *   MGT605   vu.edu.pk calls it "Advanced Cost and Management Accounting", but
+   *            its handout content is about service recovery and service
+   *            failures. The two CONTRADICT each other; do not guess.
+   *   SCO101   not in the catalogue; SOC101 "Introduction to Sociology" is.
+   *   URDU101  not in the catalogue; URD101 "Urdu" is.
+   *   ZOO102   not in the catalogue; ZOO101 "Biological Techniques" is.
+   *   ACC301   absent from OCW entirely (it lists only ACC311 and ACC501).
+   *   EDU433   absent from OCW entirely.
+   */
+  "edu": [
+    {
+      "code": "EDU301",
+      "title": "General Methods of Teaching"
+    },
+    {
+      "code": "EDU305",
+      "title": "Classroom Management"
+    },
+    {
+      "code": "EDU401",
+      "title": "Contemporary Issues and Trends in Education"
+    },
+    {
+      "code": "EDU402",
+      "title": "Curriculum Development"
+    },
+    {
+      "code": "EDU406",
+      "title": "Critical Thinking and Reflective Practice"
+    },
+    {
+      "code": "EDU410",
+      "title": "Teaching of Literacy Skills"
+    },
+    {
+      "code": "EDU430",
+      "title": "ICT in Education"
+    },
+    {
+      "code": "EDU431",
+      "title": "Test Development & Evaluation"
+    },
+    {
+      "code": "EDU501",
+      "title": "School, Community and Teacher"
+    },
+    {
+      "code": "EDU505",
+      "title": "Education Development in Pakistan"
+    },
+    {
+      "code": "EDU516",
+      "title": "Teaching of English"
+    },
+    {
+      "code": "EDU601",
+      "title": "Philosophy of Education"
+    },
+    {
+      "code": "EDU602",
+      "title": "Educational Leadership and Management"
+    }
+  ],
   "eng": [
     {
       "code": "ENG001",
@@ -1342,6 +1432,10 @@ export const coursesBySubject = {
       "duration": "N/A",
       "credits": 3,
       "link": "https://drive.google.com/uc?export=download&id=1F7aKp06G-kztLT9ChnCe28bETMUU9XPX"
+    },
+    {
+      "code": "FIN630",
+      "title": "Investment Analysis & Portfolio Management"
     }
   ],
   "gen": [
@@ -2186,6 +2280,14 @@ export const coursesBySubject = {
       "duration": "N/A",
       "credits": 3,
       "link": "https://drive.google.com/uc?export=download&id=1ivQMiNaZCZX32MR7J4Rt5YTyhIh6-mv3"
+    },
+    {
+      "code": "MTH501",
+      "title": "Linear Algebra"
+    },
+    {
+      "code": "MTH633",
+      "title": "Group Theory"
     }
   ],
   "public_administration": [

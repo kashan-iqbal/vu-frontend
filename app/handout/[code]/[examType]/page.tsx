@@ -20,6 +20,7 @@ import {
   splitHandout,
   buildHandoutPages,
   anchorIndex,
+  pageForAnchor,
 } from "@/lib/handoutSections";
 import { composeTitle, clampDescription } from "@/lib/seo/text";
 
@@ -83,6 +84,31 @@ export async function generateMetadata({
   const handout = await getHandoutContent(codeUpper, examType);
   if (!handout) return notFoundMeta;
 
+  /**
+   * A handout row can EXIST with no content behind it. Measured 2026-12-06 by
+   * fetching all 282 pairs: MTH634 midterm (44 bytes) and MTH634 finalterm
+   * (48 bytes) contain only the `# MTH634 — … Summary` line and zero sections,
+   * which is why MTH634/midterm was the thinnest page on the site at 165 words.
+   *
+   * `getHandoutContent` returns the row rather than null, so `notFound()` never
+   * fires and the page shipped `index, follow` — a page titled "MTH634 Midterm
+   * Handouts" with nothing to read is precisely the thin result Google crawls
+   * once and then declines to index, and it drags the template's reputation with
+   * it. noindex is the honest signal. The page stays reachable so existing links
+   * and the /handout/MTH634 redirect keep working.
+   *
+   * NOT a 404: past papers for the course may still exist, and a hard 404 here
+   * would also break the bare-code redirect in middleware.ts.
+   */
+  const sectionCount = splitHandout(handout.content).sections.length;
+  if (sectionCount === 0) {
+    return {
+      title: { absolute: `${codeUpper} ${termLabel(examType)} Handout` },
+      robots: { index: false, follow: true },
+      alternates: { canonical },
+    };
+  }
+
   const label = termLabel(examType);
   const course = getCourseByCode(codeUpper);
 
@@ -137,15 +163,50 @@ export default async function Page({
   const related = getRelatedCourses(codeUpper, 6);
 
   // Empty when the handout already fits in one page — it then renders in full.
-  const handoutPages = buildHandoutPages(splitHandout(handout.content));
+  const split = splitHandout(handout.content);
+  const handoutPages = buildHandoutPages(split);
+
+  /**
+   * ── ITEM 7: these pages were the thin bulk of the site ──
+   *
+   * Measured 2026-12-06 across the built output: 282 handout term pages, median
+   * 370 visible words, 29 of them under 300 — against a median of 6,463 words on
+   * the lecture-section pages and 2,637 on past papers. They are 16% of the
+   * indexable catalogue and the hub every /courses click lands on first.
+   *
+   * The content was never missing: 280 of the 282 hold a median of 22 lecture
+   * sections. The TEMPLATE was hiding it. The contents list printed each part's
+   * first four section titles and then `+N more`, so a 22-lecture course showed
+   * roughly eight topic names and swallowed the rest.
+   *
+   * So the full outline is rendered instead — every section title, each linking
+   * to the part that holds it and anchored to its own heading. That is real,
+   * unique-to-this-page content (no other page lists the whole term), it is the
+   * text a student scans to decide whether this is the right page, and it is the
+   * long-tail phrasing people search: "cs201 friend functions", not "cs201".
+   *
+   * Deliberately titles ONLY, not extracts. Pulling the opening lines of each
+   * section onto this page would duplicate the part pages word for word, and
+   * those are the pages that rank — self-inflicted duplicate content in exchange
+   * for a word count.
+   */
+  const outline = split.sections.map((s) => ({
+    title: s.title,
+    slug: s.slug,
+    part: pageForAnchor(handoutPages, s.slug),
+  }));
 
   // Link to past papers only when they exist (that page now returns a hard 404 when
   // they don't). Deliberately the LENIENT lister: this decides a link, not
   // indexability, so an API hiccup must drop the link rather than fail the render.
   const pastKeys = await tryListPastQuizKeys();
-  const hasPastPapers = pastKeys.some(
+  // Keep the KEY, not just a boolean: it carries the real MCQ count, and a
+  // number in the link ("Practise 196 solved MCQs") is a far stronger reason to
+  // click than "Want questions?" was.
+  const pastKey = pastKeys.find(
     (k) => k.code.toUpperCase() === codeUpper && k.examType === examType,
   );
+  const hasPastPapers = Boolean(pastKey);
 
   // Now that unknown codes return a HARD 404 (dynamicParams = false), every
   // outgoing /handout link must be checked against the real handout list. The
@@ -191,8 +252,41 @@ export default async function Page({
     ...(handout.updatedAt ? { dateModified: handout.updatedAt } : {}),
   };
 
+  /**
+   * Measured 2026-12-06 on the built output: `/past-papers/*` and the 1,319
+   * lecture-section pages both emitted a BreadcrumbList and these 282 term pages
+   * did not — 61% of the indexable catalogue with no breadcrumb trail in search
+   * results, for no reason other than the template never got it.
+   *
+   * The crumbs match the FIRST THREE of the section page's four exactly
+   * (see [section]/page.tsx), so a student clicking down from /courses sees one
+   * consistent trail rather than two shapes of it. Every item is a URL that
+   * really exists and really links here: /courses lists this page, and this page
+   * lists the parts.
+   */
+  const breadcrumbLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: siteConfig.url },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "All VU courses",
+        item: absoluteUrl("/courses"),
+      },
+      {
+        "@type": "ListItem",
+        position: 3,
+        name: `${codeUpper} ${label} handout`,
+        item: canonical,
+      },
+    ],
+  };
+
   return (
     <>
+      <JsonLd data={breadcrumbLd} />
       <JsonLd data={courseLd} />
       <div className="mx-auto max-w-3xl px-4 pt-10">
         <p className="text-sm font-medium text-teal-600">VU {label} Exam Prep</p>
@@ -209,9 +303,10 @@ export default async function Page({
               className="font-medium text-teal-600 hover:text-teal-700"
               href={`/past-papers/${codeUpper}/${examType}`}
             >
-              Practise {codeUpper} {label.toLowerCase()} past paper MCQs
+              Practise {pastKey?.count ? `${pastKey.count} solved ` : ""}
+              {codeUpper} {label.toLowerCase()} past paper MCQs
             </a>{" "}
-            with answers.
+            with the correct answer marked.
           </p>
         )}
       </div>
@@ -233,37 +328,58 @@ export default async function Page({
             className="mx-auto max-w-3xl px-4 pb-12 pt-8"
           >
             <h2 className="text-lg font-semibold text-blue-900">
-              {codeUpper} {label.toLowerCase()} handout — contents
+              What the {codeUpper} {label.toLowerCase()} handout covers
             </h2>
-            <p className="mt-2 text-sm text-slate-500">
-              Split into {handoutPages.length} parts so each one loads fast on
-              mobile data.
+            <p className="mt-2 text-slate-600">
+              {outline.length} topics, split across {handoutPages.length}{" "}
+              {handoutPages.length === 1 ? "part" : "parts"} so each one loads
+              fast on mobile data
+              {outline.length > 1 ? (
+                <>
+                  {" "}
+                  — from <strong>{outline[0].title}</strong> through to{" "}
+                  <strong>{outline[outline.length - 1].title}</strong>
+                </>
+              ) : null}
+              . Every topic below links straight to the part that explains it.
             </p>
 
             <ol className="mt-5 space-y-3">
-              {handoutPages.map((part, i) => (
-                <li key={part.slug}>
-                  <a
-                    href={`/handout/${codeUpper}/${examType}/${part.slug}`}
-                    className="block rounded-xl border border-slate-200 p-4 transition-colors hover:border-teal-300 hover:bg-teal-50"
+              {handoutPages.map((part, i) => {
+                const partTopics = outline.filter((t) => t.part?.slug === part.slug);
+                return (
+                  <li
+                    key={part.slug}
+                    className="rounded-xl border border-slate-200 p-4"
                   >
                     <span className="text-xs font-semibold uppercase tracking-wide text-slate-500">
-                      Part {i + 1}
+                      Part {i + 1} of {handoutPages.length}
                     </span>
-                    <span className="mt-1 block font-medium text-blue-900">
+                    <a
+                      href={`/handout/${codeUpper}/${examType}/${part.slug}`}
+                      className="mt-1 block font-medium text-blue-900 hover:text-teal-700"
+                    >
                       {part.title}
-                    </span>
-                    {part.sectionTitles.length > 1 && (
-                      <span className="mt-1 block text-sm text-slate-500">
-                        {part.sectionTitles.slice(0, 4).join(" · ")}
-                        {part.sectionTitles.length > 4
-                          ? ` · +${part.sectionTitles.length - 4} more`
-                          : ""}
-                      </span>
+                    </a>
+                    {/* The COMPLETE topic list, not a truncated preview. Each
+                        anchor is the section's own heading id on the part page. */}
+                    {partTopics.length > 0 && (
+                      <ul className="mt-2 space-y-1">
+                        {partTopics.map((t) => (
+                          <li key={t.slug}>
+                            <a
+                              className="text-sm text-slate-600 hover:text-teal-700"
+                              href={`/handout/${codeUpper}/${examType}/${part.slug}#${t.slug}`}
+                            >
+                              {t.title}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
                     )}
-                  </a>
-                </li>
-              ))}
+                  </li>
+                );
+              })}
             </ol>
 
             <a

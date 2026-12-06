@@ -14,12 +14,21 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 
+/**
+ * `level`, `students` and `credits` are OPTIONAL because the catalogue genuinely
+ * does not have them for every course. 16 titles recovered from VU's Open
+ * Courseware on 2026-12-06 came with a name and nothing else, and filling those
+ * fields with plausible defaults ("Beginner", 3 credits) would have published
+ * invented facts — `credits` also feeds `Course.numberOfCredits` in the handout
+ * pages' JSON-LD. `students` and `credits` are declared only to match the data
+ * shape; nothing below reads them.
+ */
 type Course = {
   code: string;
   title: string;
-  level: string;
-  students: number;
-  credits: number;
+  level?: string;
+  students?: number;
+  credits?: number;
   link?: string;
 };
 
@@ -137,11 +146,15 @@ export default function CourseList({
                           {course.title}
                         </h2>
                       </div>
-                      <span
-                        className={`px-3 py-1 text-xs font-semibold rounded-full whitespace-nowrap ${getLevelColor(course.level)}`}
-                      >
-                        {course.level}
-                      </span>
+                      {/* Omitted entirely when unknown, rather than rendering an
+                          empty pill. */}
+                      {course.level ? (
+                        <span
+                          className={`px-3 py-1 text-xs font-semibold rounded-full whitespace-nowrap ${getLevelColor(course.level)}`}
+                        >
+                          {course.level}
+                        </span>
+                      ) : null}
                     </div>
 
                     {/* Action grid */}
