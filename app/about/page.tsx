@@ -190,7 +190,7 @@ export default function AboutPage() {
           <p className="text-lg text-blue-100 mb-8 max-w-2xl mx-auto">
             Explore your courses and start turning practice into progress.
           </p>
-          <Link href="/course">
+          <Link href="/courses">
             <Button className="bg-teal-500 hover:bg-teal-600 text-white px-8 py-3 rounded-lg font-semibold text-lg">
               Explore Courses
             </Button>

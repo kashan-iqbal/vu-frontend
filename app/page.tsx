@@ -87,7 +87,7 @@ export default function Landing() {
               Prepare smarter, not harder.
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
-              <Link href="/course" className="w-full sm:w-auto">
+              <Link href="/courses" className="w-full sm:w-auto">
                 <Button className="w-full bg-teal-500 hover:bg-teal-600 text-white px-8 py-3 rounded-lg font-semibold transition-all duration-300 text-lg">
                   Explore Courses
                 </Button>
@@ -179,7 +179,7 @@ export default function Landing() {
                 step: "1",
                 title: "Choose Your Course",
                 desc: "Browse VU courses and pick the one you're preparing for.",
-                href: "/course",
+                href: "/courses",
               },
               {
                 step: "2",
@@ -231,7 +231,7 @@ export default function Landing() {
             Join thousands of students who are already preparing smarter with
             ExamPrep AI
           </p>
-          <Link href="/course" className="inline-block">
+          <Link href="/courses" className="inline-block">
             <Button className="bg-teal-500 hover:bg-teal-600 text-white px-8 py-3 rounded-lg font-semibold transition-all duration-300 text-lg">
               Explore Courses
             </Button>
@@ -252,7 +252,7 @@ export default function Landing() {
                 heading: "Study Tools",
                 links: [
                   { label: "All Features", href: "/features" },
-                  { label: "Browse Courses", href: "/course" },
+                  { label: "Browse Courses", href: "/courses" },
                   { label: "Contribute a PDF", href: "/contribute" },
                 ],
               },
@@ -269,7 +269,7 @@ export default function Landing() {
                 links: [
                   { label: "Create Free Account", href: "/signup" },
                   { label: "Login", href: "/login" },
-                  { label: "Explore Courses", href: "/course" },
+                  { label: "Explore Courses", href: "/courses" },
                 ],
               },
               {
