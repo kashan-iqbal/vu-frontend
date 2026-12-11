@@ -462,8 +462,29 @@ For raising your score, yes — because it identifies and re-tests your weak top
       "VU GDB Solution: How to Write a Graded Discussion Board Answer (with Examples)",
     description:
       "How to write a Virtual University (VU) GDB answer that scores full marks: what a Graded Discussion Board is, the structure to use, timing rules, and worked examples.",
-    seoTitle: "VU GDB Solution: How to Write a Winning Answer",
-    seoDescription: "How to write a VU GDB answer that scores full marks: what a Graded Discussion Board is, the structure to use, timing rules, and examples.",
+    // SERP variants rewritten 2026-12-11 to match SEARCH INTENT, not the article's
+    // angle. GSC (28d to 2026-12-04): this page took 1,188 impressions — 34% of the
+    // whole site — for 12 clicks, a 1.0% CTR at average position 5.5. Ranking was
+    // never the problem; the snippet was.
+    //
+    // The query mix is DEFINITIONAL, not how-to:
+    //   gdb stands for in vu ....... 47 impr, 0 clicks, pos 8.8   <- biggest single query
+    //   gdb in virtual university ... 9 impr, 0 clicks
+    //   gdb in vu ................... 4 impr, 0 clicks
+    //   gdb meaning in university ... 2 impr, 0 clicks
+    //   gdb virtual university ...... 2 impr, 0 clicks
+    //   how to solve gdb in vu ..... 13 impr, 0 clicks           <- the only how-to one
+    //
+    // The old title ("How to Write a Winning Answer") answered a question almost
+    // nobody was asking. The new one leads with the literal top query ("stands for")
+    // and keeps the how-to promise in the tail, so one page serves both intents.
+    // Budgets enforced by TITLE_MAX/DESCRIPTION_MAX in lib/seo/text.ts: 57/60, 149/155.
+    //
+    // VERIFY/FALSIFY: re-pull GSC for this page in 2-4 weeks. CTR should move off
+    // 1.0% toward the 5-19% the handout pages already achieve. If it does not, the
+    // problem is not the snippet and this should be reverted rather than tuned again.
+    seoTitle: "What Does GDB Stand For in VU? Meaning + Full Marks Guide",
+    seoDescription: "GDB stands for Graded Discussion Board: a short, timed VULMS task worth real marks. What it means, the structure to use, and how to score full marks.",
     date: "2026-08-16",
     readTime: "7 min read",
     tags: ["Virtual University", "GDB", "Assessment"],
